@@ -1,0 +1,70 @@
+# Builds the plugin on every push to main, and publishes a release when there is none for this Trino version yet.
+# The version comes from patches/BASE_VERSION. For another release on the same Trino version push a tag such as v484-2.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - name: Determine the version
+        run: |
+          version="$(cat patches/BASE_VERSION)"
+          tag="v$version"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+              tag="$GITHUB_REF_NAME"
+              if [[ ! "$tag" =~ ^v${version}(-[0-9]+)?$ ]]; then
+                  echo "::error::Tag $tag does not belong to Trino $version, expected v$version or v$version-<number>"
+                  exit 1
+              fi
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      # The tests against StarRocks and Doris need too much memory for this; run them before merging, see TEST.md
+      - name: Build, check the code and run the tests that need no database
+        run: ./mvnw -B -ntp verify -Dtest='TestStarRocksDialect,TestDorisDialect,TestOlapMySqlConfig,TestStreamLoadHttpClient,TestStreamLoadCommitter'
+
+      - name: Publish the release if it does not exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+              echo "Release $TAG exists already, nothing to publish" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+          fi
+          cd target
+          zip="olap-mysql-connector-$VERSION.zip"
+          sha256sum "$zip" > "$zip.sha256"
+          docs="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TAG"
+          cat > notes.md <<EOF
+          For **Trino $VERSION** only. This is a beta: read [Before you use it]($docs/README.md#before-you-use-it) first.
+
+          Unpack \`$zip\` into the \`plugin/\` directory of every Trino node and restart. It contains the connector and the libraries it needs. See the [documentation]($docs/DOCUMENTATION.md) for the configuration.
+
+          Built from commit $GITHUB_SHA. The build runs the code checks and the tests that need no database; [TEST.md]($docs/TEST.md#latest-results) has the results of the tests against StarRocks and Doris.
+          EOF
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md "$zip" "$zip.sha256"

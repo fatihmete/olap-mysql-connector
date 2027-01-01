@@ -104,7 +104,13 @@ Reproduce with `./mvnw test -Dtest=BenchmarkOlapMySqlPushdown -Dolap.benchmark=t
 11.5 s instead of 43.4 s on StarRocks and 11.6 s instead of 108 s on Doris. A statement that fails before its commit leaves no rows behind; one that is
 interrupted during the commit can leave a part of an `INSERT`. See [Stream Load](DOCUMENTATION.md#stream-load).
 
-## Build and install
+## Install
+
+Download `olap-mysql-connector-<version>.zip` from the
+[releases](https://github.com/fatihmete/olap-mysql-connector/releases), unpack it into the `plugin/` directory of every
+Trino node and restart. The version has to be that of your Trino. The zip contains the libraries the connector needs.
+
+## Build
 
 ```bash
 ./mvnw -Dair.check.skip-enforcer=true -DskipTests verify   # plugin only
@@ -114,7 +120,7 @@ interrupted during the commit can leave a part of an `INSERT`. See [Stream Load]
 The build needs a JDK 25 or newer that includes `javac`. `-Dair.check.skip-enforcer=true` skips Trino's rule
 that the JDK must be Temurin or Oracle; drop it if you build with one of those.
 
-Unpack `target/olap-mysql-connector-<version>.zip` into the `plugin/` directory of every Trino node and restart.
+The plugin is `target/olap-mysql-connector-<version>.zip`.
 
 ## Quick start
 
@@ -162,6 +168,10 @@ scripts/rebase-on-trino.sh 485 --with-tests  # same, and run the tests
 ```
 
 If Trino changed a method that `OlapMySqlClient` overrides, the build fails at that method; fix it there.
+
+Once the upgrade is on `main`, [GitHub Actions](.github/workflows/release.yml) builds it and publishes the release for
+that Trino version, such as `v485`. It does not run the tests against StarRocks and Doris, so run them before merging.
+A release that exists is never replaced; for a fix on the same Trino version push a tag such as `v485-2`.
 
 To add a dialect: extend `BaseOlapDialect` (or implement `OlapDialect`), add a value to `OlapDialectType` and
 a case in `OlapMySqlClientModule.createDialect`, and add a subclass of each test class that overrides `dialect()`.

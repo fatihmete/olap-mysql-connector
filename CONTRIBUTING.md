@@ -24,7 +24,7 @@ pushdown, add the output of `EXPLAIN`.
 
 ## Building and testing
 
-The [README](README.md#build-and-install) describes the build. The code checks run with it; this fixes the formatting:
+The [README](README.md#build) describes the build. The code checks run with it; this fixes the formatting:
 
 ```bash
 ./mvnw airstyle:format -Dair.check.skip-enforcer=true
@@ -42,6 +42,7 @@ takes a lot of memory. Run single classes while you work:
 - Add or change a test for every change in behaviour, for both databases where it applies.
 - Update `DOCUMENTATION.md` when a property, a type mapping or a limitation changes.
 - After a change to `pom.xml`, regenerate `patches/` with `scripts/make-patches.sh`.
-- Say which tests you ran, and against which database versions. Nothing runs them automatically yet.
+- Say which tests you ran, and against which database versions. Only the code checks and the tests that need no
+  database run automatically, after the merge.
 
 Contributions are accepted under the [Apache License 2.0](LICENSE).

@@ -18,7 +18,8 @@ Origin of the files in this repository:
   Unmodified copies of the Maven wrapper and its configuration from the same
   Trino release.
 
-- src/main/java/io/fatihmete/, src/test/java/io/fatihmete/, scripts/, patches/
+- src/main/java/io/fatihmete/, src/test/java/io/fatihmete/, scripts/, patches/,
+  .github/
   Original work of this project, licensed under the Apache License, Version 2.0.
 
 Trino itself ships no NOTICE file at the root of its source tree.
