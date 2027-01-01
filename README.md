@@ -110,6 +110,17 @@ Download `olap-mysql-connector-<version>.zip` from the
 [releases](https://github.com/fatihmete/olap-mysql-connector/releases), unpack it into the `plugin/` directory of every
 Trino node and restart. The version has to be that of your Trino. The zip contains the libraries the connector needs.
 
+**Slim zip.** All but two of those jars are the same as in Trino's own MySQL plugin. `olap-mysql-connector-<version>-slim.zip`
+holds only the two jars of the connector (0.2 MB instead of 44 MB), which is handy for a container image or a Helm
+chart. Your Trino must have its MySQL plugin, and exactly the same version. Unpack the slim zip in one of two places:
+
+- into `plugin/mysql/`, next to the jars that are there. Trino then offers both connectors, `mysql` and `olap_mysql`.
+- into a folder of its own, such as `plugin/olap-mysql/`, together with a copy of every jar of `plugin/mysql/` except
+  `trino-mysql-<version>.jar` and `trino-mysql-<version>-services.jar`.
+
+Do not put the two jars into a folder of their own without the others: Trino does not start then
+(`NoClassDefFoundError: io/trino/plugin/jdbc/JdbcPlugin`).
+
 ## Build
 
 ```bash

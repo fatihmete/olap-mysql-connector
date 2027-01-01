@@ -47,6 +47,18 @@ jobs:
       - name: Build, check the code and run the tests that need no database
         run: ./mvnw -B -ntp verify -Dtest='TestStarRocksDialect,TestDorisDialect,TestOlapMySqlConfig,TestStreamLoadHttpClient,TestStreamLoadCommitter'
 
+      # The other jars of the plugin are the same as in Trino's own MySQL plugin. No folder in the slim zip: Trino does
+      # not start with a plugin folder that holds only these two jars.
+      - name: Package the slim zip and the checksums
+        working-directory: target
+        run: |
+          name="olap-mysql-connector-$VERSION"
+          mkdir slim
+          unzip -qj "$name.zip" "$name/$name.jar" "$name/$name-services.jar" -d slim
+          zip -qjX "$name-slim.zip" "slim/$name.jar" "slim/$name-services.jar"
+          sha256sum "$name.zip" > "$name.zip.sha256"
+          sha256sum "$name-slim.zip" > "$name-slim.zip.sha256"
+
       - name: Publish the release if it does not exist
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,14 +69,16 @@ jobs:
               exit 0
           fi
           cd target
-          zip="olap-mysql-connector-$VERSION.zip"
-          sha256sum "$zip" > "$zip.sha256"
+          name="olap-mysql-connector-$VERSION"
           docs="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TAG"
           cat > notes.md <<EOF
           For **Trino $VERSION** only. This is a beta: read [Before you use it]($docs/README.md#before-you-use-it) first.
 
-          Unpack \`$zip\` into the \`plugin/\` directory of every Trino node and restart. It contains the connector and the libraries it needs. See the [documentation]($docs/DOCUMENTATION.md) for the configuration.
+          Unpack \`$name.zip\` into the \`plugin/\` directory of every Trino node and restart. It contains the connector and the libraries it needs. See the [documentation]($docs/DOCUMENTATION.md) for the configuration.
+
+          \`$name-slim.zip\` holds only the two jars of the connector, for a Trino that has its own MySQL plugin. Unpack it into \`plugin/mysql/\`, see [Install]($docs/README.md#install).
 
           Built from commit $GITHUB_SHA. The build runs the code checks and the tests that need no database; [TEST.md]($docs/TEST.md#latest-results) has the results of the tests against StarRocks and Doris.
           EOF
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md "$zip" "$zip.sha256"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md \
+              "$name.zip" "$name.zip.sha256" "$name-slim.zip" "$name-slim.zip.sha256"
