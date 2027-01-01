@@ -1,0 +1,24 @@
+olap-mysql-connector
+
+This product is derived from the MySQL connector of Trino (https://trino.io),
+Copyright the Trino authors, licensed under the Apache License, Version 2.0.
+
+Origin of the files in this repository:
+
+- src/main/java/io/trino/plugin/mysql/
+  Unmodified copies of plugin/trino-mysql/src/main/java/io/trino/plugin/mysql/
+  from the Trino release named in patches/BASE_VERSION. MySqlPlugin.java is not
+  carried (see patches/removed-files.txt).
+
+- pom.xml
+  MODIFIED copy of plugin/trino-mysql/pom.xml. The modifications are recorded in
+  patches/0001-pom.patch.
+
+- mvnw, .mvn/
+  Unmodified copies of the Maven wrapper and its configuration from the same
+  Trino release.
+
+- src/main/java/io/fatihmete/, src/test/java/io/fatihmete/, scripts/, patches/
+  Original work of this project, licensed under the Apache License, Version 2.0.
+
+Trino itself ships no NOTICE file at the root of its source tree.

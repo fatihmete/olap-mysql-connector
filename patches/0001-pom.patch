@@ -1,0 +1,76 @@
+--- a/pom.xml
++++ b/pom.xml
+@@ -1,4 +1,8 @@
+ <?xml version="1.0" encoding="UTF-8"?>
++<!--
++  MODIFIED from plugin/trino-mysql/pom.xml of Trino (Apache License 2.0).
++  The modifications are recorded in patches/0001-pom.patch; see NOTICE.
++-->
+ <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+     <modelVersion>4.0.0</modelVersion>
+ 
+@@ -6,13 +10,18 @@
+         <groupId>io.trino</groupId>
+         <artifactId>trino-root</artifactId>
+         <version>484</version>
+-        <relativePath>../../pom.xml</relativePath>
++        <relativePath />
+     </parent>
+ 
+-    <artifactId>trino-mysql</artifactId>
++    <groupId>io.fatihmete</groupId>
++    <artifactId>olap-mysql-connector</artifactId>
+     <packaging>trino-plugin</packaging>
+     <name>${project.artifactId}</name>
+-    <description>Trino - MySQL connector</description>
++    <description>Trino - OLAP (StarRocks and Apache Doris) connector over the MySQL protocol, derived from the Trino MySQL connector</description>
++
++    <properties>
++        <air.main.basedir>${project.basedir}</air.main.basedir>
++    </properties>
+ 
+     <dependencies>
+         <dependency>
+@@ -57,6 +66,11 @@
+ 
+         <dependency>
+             <groupId>io.trino</groupId>
++            <artifactId>trino-matching</artifactId>
++        </dependency>
++
++        <dependency>
++            <groupId>io.trino</groupId>
+             <artifactId>trino-plugin-toolkit</artifactId>
+         </dependency>
+ 
+@@ -145,19 +159,6 @@
+ 
+         <dependency>
+             <groupId>io.trino</groupId>
+-            <artifactId>trino-exchange-filesystem</artifactId>
+-            <scope>test</scope>
+-        </dependency>
+-
+-        <dependency>
+-            <groupId>io.trino</groupId>
+-            <artifactId>trino-exchange-filesystem</artifactId>
+-            <type>test-jar</type>
+-            <scope>test</scope>
+-        </dependency>
+-
+-        <dependency>
+-            <groupId>io.trino</groupId>
+             <artifactId>trino-main</artifactId>
+             <scope>test</scope>
+         </dependency>
+@@ -229,10 +230,5 @@
+             <scope>test</scope>
+         </dependency>
+ 
+-        <dependency>
+-            <groupId>org.testcontainers</groupId>
+-            <artifactId>testcontainers-mysql</artifactId>
+-            <scope>test</scope>
+-        </dependency>
+     </dependencies>
+ </project>
